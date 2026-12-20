@@ -1,12 +1,12 @@
 # Zinn Digital for VS Code
 
-Deploy, roll back and watch your **Zinn® Deploy** apps and your Zinn Digital sites without leaving the editor, and give your editor's AI the **Zinn MCP server**.
+Deploy, roll back and watch your **Zinn® Deploy** apps and your Zinn Digital sites without leaving the editor, and give your editor's AI the **Zinn® MCP server**.
 
 Works in VS Code, Cursor, Windsurf, VSCodium and every editor that installs from the Visual Studio Marketplace or Open VSX.
 
 ## Features
 
-- **Zinn MCP server, built in.** Your editor's AI (Copilot agent mode, Cursor, and any MCP-aware assistant) gets the Zinn Digital tools: sites, DNS, backups, deploys, logs and more. The first time it is used you sign in through the browser; nothing to paste.
+- **Zinn® MCP server, built in.** Your editor's AI (Copilot agent mode, Cursor, and any MCP-aware assistant) gets the Zinn Digital tools: sites, DNS, backups, deploys, logs and more. The first time it is used you sign in through the browser; nothing to paste.
 - **Apps view.** Every Zinn Deploy app with its live revision and status.
 - **Deploy.** Deploy a container image to an app. A tag is pinned to its `@sha256` digest before it is sent, so what you deploy is exactly what runs.
 - **Roll back** to any earlier revision in one step.
@@ -26,10 +26,10 @@ To use only the MCP server you do not need a key at all: ask your editor's AI to
 
 ## Settings
 
-| Setting | What it does |
-| --- | --- |
-| `zinn.apiUrl` | The Zinn Digital API address. Change it only if support asks you to. |
-| `zinn.dashboardUrl` | The dashboard address, used for links. |
+| Setting               | What it does                                                                |
+| --------------------- | --------------------------------------------------------------------------- |
+| `zinn.apiUrl`         | The Zinn Digital API address. Change it only if support asks you to.        |
+| `zinn.dashboardUrl`   | The dashboard address, used for links.                                      |
 | `zinn.organizationId` | Optional. For a reseller or agency key: the client organisation to act for. |
 
 ## Links
