@@ -1,0 +1,21 @@
+{
+  "ext.displayName": "Zinn Digital",
+  "ext.description": "Deploy, roll back and watch your Zinn® Deploy apps and sites from the editor, and give your editor's AI the Zinn MCP server.",
+  "mcp.label": "Zinn Digital",
+  "view.apps": "Apps",
+  "view.sites": "Sites",
+  "welcome.signedOut": "Sign in with an API key from your Zinn Digital dashboard to see your apps and sites.\n[Sign in](command:zinn.signIn)\nThe Zinn MCP server is already available to your editor's AI: it signs you in through the browser the first time it is used.",
+  "cmd.signIn": "Sign in with an API key",
+  "cmd.signOut": "Sign out",
+  "cmd.setMcpToken": "Set MCP token",
+  "cmd.refresh": "Refresh",
+  "cmd.deploy": "Deploy",
+  "cmd.rollback": "Roll back",
+  "cmd.logs": "Show logs",
+  "cmd.openLive": "Open live URL",
+  "cmd.linkApp": "Link this workspace to the app",
+  "cmd.openDashboard": "Open in the dashboard",
+  "config.apiUrl": "The Zinn Digital API address. Change it only if support asks you to.",
+  "config.dashboardUrl": "The Zinn Digital dashboard address, used for links.",
+  "config.organizationId": "Optional. For a reseller or agency key: the client organisation to act for (sent as `X-Zinn-Org`). Leave empty for your own organisation."
+}

@@ -1,0 +1,171 @@
+/* A recording stand-in for the `vscode` module, enough for the extension to activate in a unit
+ * test. Everything it registers lands in `registry`, and dialogs answer from `answers`. */
+type Listener<T> = (e: T) => void;
+
+export class EventEmitter<T = void> {
+  private listeners: Listener<T>[] = [];
+  event = (l: Listener<T>) => {
+    this.listeners.push(l);
+    return { dispose: () => undefined };
+  };
+  fire(e: T) {
+    for (const l of this.listeners) l(e);
+  }
+  dispose() {}
+}
+
+export const registry = {
+  commands: new Map<string, (...args: unknown[]) => unknown>(),
+  trees: new Map<string, unknown>(),
+  mcpProviders: new Map<
+    string,
+    {
+      provideMcpServerDefinitions: () => Promise<unknown[]>;
+      onDidChangeMcpServerDefinitions: (l: () => void) => unknown;
+    }
+  >(),
+  context: new Map<string, unknown>(),
+  messages: [] as string[],
+  opened: [] as string[],
+};
+
+export const answers = {
+  input: [] as (string | undefined)[],
+  quickPick: [] as unknown[],
+  warning: [] as (string | undefined)[],
+};
+
+export class ThemeIcon {
+  constructor(readonly id: string) {}
+}
+export class TreeItem {
+  id?: string;
+  description?: string;
+  tooltip?: string;
+  contextValue?: string;
+  iconPath?: unknown;
+  constructor(readonly label: string) {}
+}
+export class Uri {
+  private constructor(readonly value: string) {}
+  static parse(v: string) {
+    return new Uri(v);
+  }
+  toString() {
+    return this.value;
+  }
+}
+export class McpHttpServerDefinition {
+  constructor(
+    readonly label: string,
+    readonly uri: Uri,
+    readonly headers: Record<string, string>,
+    readonly version?: string,
+  ) {}
+}
+export enum StatusBarAlignment {
+  Left = 1,
+}
+export enum ProgressLocation {
+  Notification = 15,
+}
+
+export const l10n = {
+  t: (msg: string, ...args: unknown[]) =>
+    msg.replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)])),
+};
+
+const settings = new Map<string, unknown>();
+export const workspace = {
+  getConfiguration: () => ({ get: <T>(k: string) => settings.get(k) as T }),
+  onDidChangeConfiguration: () => ({ dispose() {} }),
+  settings,
+};
+
+export const commands = {
+  registerCommand: (name: string, fn: (...args: unknown[]) => unknown) => {
+    registry.commands.set(name, fn);
+    return { dispose() {} };
+  },
+  executeCommand: async (name: string, ...args: unknown[]) => {
+    if (name === "setContext") {
+      registry.context.set(String(args[0]), args[1]);
+      return undefined;
+    }
+    return registry.commands.get(name)?.(...args);
+  },
+};
+
+const note = (m: string) => {
+  registry.messages.push(m);
+  return Promise.resolve(undefined);
+};
+export const window = {
+  createOutputChannel: () => ({ appendLine() {}, clear() {}, show() {}, dispose() {} }),
+  createStatusBarItem: () => ({
+    text: "",
+    tooltip: "",
+    command: "",
+    show() {},
+    hide() {},
+    dispose() {},
+  }),
+  registerTreeDataProvider: (id: string, p: unknown) => {
+    registry.trees.set(id, p);
+    return { dispose() {} };
+  },
+  showInputBox: async (opts: { validateInput?: (v: string) => string | undefined }) => {
+    const v = answers.input.shift();
+    if (v !== undefined && opts.validateInput?.(v)) return undefined;
+    return v;
+  },
+  showQuickPick: async () => answers.quickPick.shift(),
+  showWarningMessage: async (m: string) => {
+    registry.messages.push(m);
+    return answers.warning.shift();
+  },
+  showInformationMessage: note,
+  showErrorMessage: note,
+  withProgress: async (_o: unknown, fn: () => Promise<unknown>) => fn(),
+};
+
+export const env = {
+  openExternal: async (u: Uri) => {
+    registry.opened.push(u.toString());
+    return true;
+  },
+};
+
+export const lm = {
+  registerMcpServerDefinitionProvider: (id: string, p: never) => {
+    registry.mcpProviders.set(id, p);
+    return { dispose() {} };
+  },
+};
+
+export function makeContext() {
+  const secrets = new Map<string, string>();
+  const secretEvents = new EventEmitter<{ key: string }>();
+  const state = new Map<string, unknown>();
+  return {
+    subscriptions: [] as unknown[],
+    secrets: {
+      get: async (k: string) => secrets.get(k),
+      store: async (k: string, v: string) => {
+        secrets.set(k, v);
+        secretEvents.fire({ key: k });
+      },
+      delete: async (k: string) => {
+        secrets.delete(k);
+        secretEvents.fire({ key: k });
+      },
+      onDidChange: secretEvents.event,
+    },
+    workspaceState: {
+      get: (k: string) => state.get(k),
+      update: async (k: string, v: unknown) => void state.set(k, v),
+    },
+    extension: { packageJSON: { version: "1.0.0" } },
+    _secrets: secrets,
+  };
+}

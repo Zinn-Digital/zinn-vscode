@@ -1,0 +1,46 @@
+# Zinn Digital for VS Code
+
+Deploy, roll back and watch your **Zinn® Deploy** apps and your Zinn Digital sites without leaving the editor, and give your editor's AI the **Zinn MCP server**.
+
+Works in VS Code, Cursor, Windsurf, VSCodium and every editor that installs from the Visual Studio Marketplace or Open VSX.
+
+## Features
+
+- **Zinn MCP server, built in.** Your editor's AI (Copilot agent mode, Cursor, and any MCP-aware assistant) gets the Zinn Digital tools: sites, DNS, backups, deploys, logs and more. The first time it is used you sign in through the browser; nothing to paste.
+- **Apps view.** Every Zinn Deploy app with its live revision and status.
+- **Deploy.** Deploy a container image to an app. A tag is pinned to its `@sha256` digest before it is sent, so what you deploy is exactly what runs.
+- **Roll back** to any earlier revision in one step.
+- **Logs.** Stream an app's recent logs into an output panel.
+- **Open live URL** and **Open in the dashboard** from the tree or the command palette.
+- **Sites view.** Your hosting sites at a glance.
+- **Status bar** showing the linked app for this workspace.
+- English and Arabic interface.
+
+## Getting started
+
+1. Install the extension.
+2. In the Zinn Digital view, choose **Sign in with an API key** and paste a key from your dashboard (**Settings → API keys**). The key is kept in the editor's secret storage, never in settings.
+3. Pick an app, then **Deploy**, **Roll back** or **Show logs**.
+
+To use only the MCP server you do not need a key at all: ask your editor's AI to use the Zinn Digital tools and it signs you in through the browser.
+
+## Settings
+
+| Setting | What it does |
+| --- | --- |
+| `zinn.apiUrl` | The Zinn Digital API address. Change it only if support asks you to. |
+| `zinn.dashboardUrl` | The dashboard address, used for links. |
+| `zinn.organizationId` | Optional. For a reseller or agency key: the client organisation to act for. |
+
+## Links
+
+- Developers: https://zinndigital.com/developers
+- MCP server: https://zinndigital.com/developers/mcp
+- Support: https://zinndigital.com/contact
+- Source: https://github.com/Zinn-Digital/zinn-vscode
+
+## Credits
+
+Made by Neil Lock — CEO, Zinn Digital® Ltd. https://zinndigital.com
+
+Zinn Digital® is a registered trade mark of Zinn Digital Ltd (EUIPO 018672629).

@@ -1,0 +1,21 @@
+{
+  "ext.displayName": "Zinn Digital",
+  "ext.description": "انشر تطبيقات Zinn® Deploy ومواقعك وتراجع عنها وراقبها من المحرر، وامنح الذكاء الاصطناعي في محررك خادم Zinn MCP.",
+  "mcp.label": "Zinn Digital",
+  "view.apps": "التطبيقات",
+  "view.sites": "المواقع",
+  "welcome.signedOut": "سجّل الدخول بمفتاح API من لوحة تحكم Zinn Digital لرؤية تطبيقاتك ومواقعك.\n[تسجيل الدخول](command:zinn.signIn)\nخادم Zinn MCP متاح بالفعل للذكاء الاصطناعي في محررك: يسجّل دخولك عبر المتصفح أول مرة يُستخدم فيها.",
+  "cmd.signIn": "تسجيل الدخول بمفتاح API",
+  "cmd.signOut": "تسجيل الخروج",
+  "cmd.setMcpToken": "تعيين رمز MCP",
+  "cmd.refresh": "تحديث",
+  "cmd.deploy": "نشر",
+  "cmd.rollback": "تراجع",
+  "cmd.logs": "عرض السجلات",
+  "cmd.openLive": "فتح الرابط المباشر",
+  "cmd.linkApp": "ربط مساحة العمل هذه بالتطبيق",
+  "cmd.openDashboard": "فتح في لوحة التحكم",
+  "config.apiUrl": "عنوان واجهة Zinn Digital API. لا تغيّره إلا إذا طلب منك الدعم ذلك.",
+  "config.dashboardUrl": "عنوان لوحة تحكم Zinn Digital، ويُستخدم للروابط.",
+  "config.organizationId": "اختياري. لمفتاح موزّع أو وكالة: مؤسسة العميل التي تعمل باسمها (يُرسل كـ `X-Zinn-Org`). اتركه فارغًا لمؤسستك."
+}
