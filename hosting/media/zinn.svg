@@ -1,0 +1,11 @@
+<!-- The activity-bar icon for the Zinn assistant.
+     ⛔ `currentColor` and a 24x24 box, because VS Code recolours an activity-bar icon for the
+     active/inactive state and for every theme; a fixed fill renders invisible on half of them.
+     ⭐ A "Z" cut from a spark — the same sparkle the status bar uses, so the two affordances
+     for one feature read as one feature. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none"
+     stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6.5 5.5h11l-11 13h11" />
+  <path d="M18.5 3.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"
+        stroke="none" />
+</svg>

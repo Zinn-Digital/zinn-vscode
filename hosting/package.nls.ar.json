@@ -1,0 +1,18 @@
+{
+  "ext.displayName": "Zinn Hosting",
+  "ext.description": "مواقعك المستضافة لدى Zinn Digital داخل المحرر: افتح الموقع أو لوحته، وامسح ذاكرته المؤقتة، ونزّل النسخ الاحتياطية، وامنح مساعد الذكاء الاصطناعي خادم Zinn MCP للمواقع وDNS والنسخ الاحتياطية والسجلات.",
+  "mcp.label": "خادم Zinn Hosting MCP",
+  "cmd.signIn": "تسجيل الدخول بمفتاح API",
+  "cmd.signOut": "تسجيل الخروج",
+  "cmd.setMcpToken": "تعيين رمز MCP",
+  "cmd.refresh": "تحديث",
+  "cmd.openSite": "فتح الموقع",
+  "cmd.openPanel": "فتح في لوحة التحكم",
+  "cmd.purgeCache": "مسح الذاكرة المؤقتة",
+  "cmd.backups": "النسخ الاحتياطية",
+  "view.sites": "المواقع",
+  "welcome.signedOut": "سجّل الدخول لرؤية مواقعك المستضافة لدى Zinn.\n[تسجيل الدخول](command:zinnHosting.signIn)\nليس لديك حساب؟ [ابدأ مجانًا](https://zinndigital.com/hosting?utm_source=vscode&utm_medium=extension&utm_campaign=marketplace-hosting)",
+  "cfg.apiUrl": "عنوان واجهة Zinn البرمجية.",
+  "cfg.dashboardUrl": "عنوان لوحة تحكم Zinn.",
+  "cfg.organizationId": "اختياري: العمل باسم مؤسسة عميل واحدة لمفتاح موزّع."
+}

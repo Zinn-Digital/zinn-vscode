@@ -1,0 +1,17 @@
+{
+  "Cache purged for {0}.": "تم مسح الذاكرة المؤقتة لـ {0}.",
+  "Choose a backup to download": "اختر نسخة احتياطية لتنزيلها",
+  "Choose a site": "اختر موقعًا",
+  "Could not reach Zinn. Check your connection and try again.": "تعذّر الوصول إلى Zinn. تحقّق من اتصالك وحاول مرة أخرى.",
+  "No backups yet for this site.": "لا توجد نسخ احتياطية لهذا الموقع بعد.",
+  "Paste an API key from {0}/settings/api-keys": "الصق مفتاح API من {0}/settings/api-keys",
+  "Paste an MCP token from {0}/ai-tools (zmcp_live_…). Leave it empty to sign in through the browser instead.": "الصق رمز MCP من {0}/ai-tools (zmcp_live_…). اتركه فارغًا لتسجيل الدخول عبر المتصفح بدلًا من ذلك.",
+  "Signed in to Zinn Hosting ({0}).": "تم تسجيل الدخول إلى Zinn Hosting ({0}).",
+  "Sign in to Zinn Hosting first.": "سجّل الدخول إلى Zinn Hosting أولًا.",
+  "That is not a Zinn API key.": "هذا ليس مفتاح Zinn API.",
+  "That is not a Zinn MCP token (zmcp_live_…).": "هذا ليس رمز Zinn MCP (zmcp_live_…).",
+  "The backup is being prepared. Try again in {0} seconds.": "يجري تجهيز النسخة الاحتياطية. حاول مرة أخرى بعد {0} ثانية.",
+  "This API key may not do that. Check its permissions in the dashboard.": "لا يملك مفتاح API هذا صلاحية ذلك. تحقّق من صلاحياته في لوحة التحكم.",
+  "Zinn could not do that: {0}": "تعذّر على Zinn تنفيذ ذلك: {0}",
+  "Zinn did not accept the API key. Sign in again.": "لم يقبل Zinn مفتاح API. سجّل الدخول مرة أخرى."
+}

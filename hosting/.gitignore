@@ -1,0 +1,4 @@
+.vscode-test/
+dist/
+*.vsix
+node_modules/

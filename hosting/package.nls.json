@@ -1,0 +1,18 @@
+{
+  "ext.displayName": "Zinn Hosting",
+  "ext.description": "Your Zinn Digital hosted sites in the editor: open a site or its panel, purge its cache, download backups, and give your AI the Zinn MCP server for sites, DNS, backups and logs.",
+  "mcp.label": "Zinn Hosting MCP server",
+  "cmd.signIn": "Sign in with an API key",
+  "cmd.signOut": "Sign out",
+  "cmd.setMcpToken": "Set MCP token",
+  "cmd.refresh": "Refresh",
+  "cmd.openSite": "Open site",
+  "cmd.openPanel": "Open in dashboard",
+  "cmd.purgeCache": "Purge cache",
+  "cmd.backups": "Backups",
+  "view.sites": "Sites",
+  "welcome.signedOut": "Sign in to see your Zinn hosted sites.\n[Sign in](command:zinnHosting.signIn)\nNo account yet? [Start free](https://zinndigital.com/hosting?utm_source=vscode&utm_medium=extension&utm_campaign=marketplace-hosting)",
+  "cfg.apiUrl": "Zinn API address.",
+  "cfg.dashboardUrl": "Zinn dashboard address.",
+  "cfg.organizationId": "Optional: act for one client organisation of a reseller key."
+}

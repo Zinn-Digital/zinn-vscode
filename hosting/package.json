@@ -1,0 +1,199 @@
+{
+  "name": "zinn-hosting",
+  "displayName": "%ext.displayName%",
+  "description": "%ext.description%",
+  "version": "1.0.0",
+  "publisher": "zinn-digital",
+  "license": "MIT",
+  "private": true,
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0b1020",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Zinn-Digital/zinn-vscode"
+  },
+  "homepage": "https://zinndigital.com/hosting?utm_source=vscode&utm_medium=extension&utm_campaign=marketplace-hosting",
+  "bugs": {
+    "url": "https://zinndigital.com/contact"
+  },
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "zinn",
+    "hosting",
+    "wordpress",
+    "web hosting",
+    "mcp",
+    "backups",
+    "dns",
+    "sites"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "zinnHosting.mcp",
+        "label": "%mcp.label%"
+      }
+    ],
+    "commands": [
+      {
+        "command": "zinnHosting.signIn",
+        "title": "%cmd.signIn%",
+        "category": "Zinn Hosting",
+        "icon": "$(key)"
+      },
+      {
+        "command": "zinnHosting.signOut",
+        "title": "%cmd.signOut%",
+        "category": "Zinn Hosting",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "zinnHosting.setMcpToken",
+        "title": "%cmd.setMcpToken%",
+        "category": "Zinn Hosting",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "zinnHosting.refresh",
+        "title": "%cmd.refresh%",
+        "category": "Zinn Hosting",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "zinnHosting.openSite",
+        "title": "%cmd.openSite%",
+        "category": "Zinn Hosting",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "zinnHosting.openPanel",
+        "title": "%cmd.openPanel%",
+        "category": "Zinn Hosting",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "zinnHosting.purgeCache",
+        "title": "%cmd.purgeCache%",
+        "category": "Zinn Hosting",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "zinnHosting.backups",
+        "title": "%cmd.backups%",
+        "category": "Zinn Hosting",
+        "icon": "$(archive)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "zinnHosting",
+          "title": "%ext.displayName%",
+          "icon": "media/zinn.svg"
+        }
+      ]
+    },
+    "views": {
+      "zinnHosting": [
+        {
+          "id": "zinnHosting.sites",
+          "name": "%view.sites%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "zinnHosting.sites",
+        "contents": "%welcome.signedOut%"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "zinnHosting.refresh",
+          "when": "view == zinnHosting.sites",
+          "group": "navigation"
+        },
+        {
+          "command": "zinnHosting.signIn",
+          "when": "view == zinnHosting.sites"
+        },
+        {
+          "command": "zinnHosting.signOut",
+          "when": "view == zinnHosting.sites"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "zinnHosting.openSite",
+          "when": "viewItem == zinnHostingSite",
+          "group": "inline"
+        },
+        {
+          "command": "zinnHosting.openPanel",
+          "when": "viewItem == zinnHostingSite",
+          "group": "1_open"
+        },
+        {
+          "command": "zinnHosting.purgeCache",
+          "when": "viewItem == zinnHostingSite",
+          "group": "2_act"
+        },
+        {
+          "command": "zinnHosting.backups",
+          "when": "viewItem == zinnHostingSite",
+          "group": "2_act"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "%ext.displayName%",
+      "properties": {
+        "zinnHosting.apiUrl": {
+          "type": "string",
+          "default": "https://api.zinndigital.com",
+          "description": "%cfg.apiUrl%"
+        },
+        "zinnHosting.dashboardUrl": {
+          "type": "string",
+          "default": "https://app.zinndigital.com",
+          "description": "%cfg.dashboardUrl%"
+        },
+        "zinnHosting.organizationId": {
+          "type": "string",
+          "default": "",
+          "description": "%cfg.organizationId%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.101.0",
+    "@zinn/sdk-ts": "npm:@zinn-digital/sdk@^0.1.3782",
+    "esbuild": "0.28.2",
+    "openapi-fetch": "0.17.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
