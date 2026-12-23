@@ -12,6 +12,9 @@ import {
   looksLikeApiKey,
   looksLikeMcpToken,
   rollbackTargets,
+  formatMoney,
+  statusSummary,
+  timeAgo,
   ZinnClient,
 } from "../src/api";
 
@@ -304,5 +307,82 @@ describe("helpers", () => {
     expect(
       formatLogs({ lines: 0, previous: false, pods: [], cause: { cause: "", name: "" } }),
     ).toBe("");
+  });
+});
+
+describe("status bar summary (ZDGROW-08)", () => {
+  const rel = (number: number, status: string, created_at = "2026-12-23T10:00:00Z") => ({
+    number,
+    status,
+    image: "i",
+    detail: "",
+    rollback_of: null,
+    created_at,
+  });
+  const plans = [
+    {
+      code: "free",
+      price_minor: 0,
+      currency: "USD",
+      memory_mb: 256,
+      cpu_millis: 250,
+      disk_gb: 1,
+      available: true,
+    },
+    {
+      code: "ctr_s",
+      price_minor: 800,
+      currency: "USD",
+      memory_mb: 512,
+      cpu_millis: 500,
+      disk_gb: 5,
+      available: true,
+    },
+  ];
+
+  it("names the newest release as the last deploy, the plan's monthly price and the roll-back target", () => {
+    const s = statusSummary(
+      { ...app, plan: "ctr_s", current_release: 3 } as never,
+      [rel(1, "superseded"), rel(3, "live"), rel(2, "failed")] as never,
+      plans as never,
+    );
+    expect(s.lastRelease?.number).toBe(3);
+    expect(s.monthly).toEqual({ minor: 800, currency: "USD" });
+    expect(s.rollbackTo?.number).toBe(1);
+  });
+
+  it("never guesses: no plan in the catalogue means no price, one release means no roll back", () => {
+    const s = statusSummary(
+      { ...app, plan: "gone" } as never,
+      [rel(3, "live")] as never,
+      plans as never,
+    );
+    expect(s.monthly).toBeUndefined();
+    expect(s.rollbackTo).toBeUndefined();
+    expect(statusSummary(app as never, [], []).lastRelease).toBeUndefined();
+  });
+
+  it("formats integer minor units as money and times as words in the editor's language", () => {
+    expect(formatMoney(800, "USD", "en")).toBe("$8.00");
+    expect(formatMoney(1234, "JPY", "en")).toBe("¥1,234");
+    expect(formatMoney(800, "USD", "ar")).not.toBe("$8.00");
+    const now = new Date("2026-12-23T13:00:00Z");
+    expect(timeAgo("2026-12-23T10:00:00Z", now, "en")).toBe("3 hours ago");
+    expect(timeAgo("2026-12-23T12:59:30Z", now, "en")).toBe("30 seconds ago");
+    expect(timeAgo("2026-12-20T13:00:00Z", now, "en")).toBe("3 days ago");
+  });
+
+  it("keeps the plans from the app list call, so the bar costs no extra request", async () => {
+    const { fetch, calls } = fakeFetch({
+      "GET /v1/api-keys/current": () => ({
+        status: 200,
+        body: { id: "k", org_id: "org-1", name: "k", scopes: [] },
+      }),
+      "GET /v1/containers": () => ({ status: 200, body: { results: [app], open: true, plans } }),
+    });
+    const c = new ZinnClient({ baseUrl: "https://api.example", apiKey: KEY, fetch });
+    await c.listApps();
+    expect((await c.plans()).map((p) => p.code)).toEqual(["free", "ctr_s"]);
+    expect(calls.filter((x) => new URL(x.url).pathname === "/v1/containers")).toHaveLength(1);
   });
 });

@@ -18,6 +18,10 @@ import * as vscode from "vscode";
 import {
   ApiFailure,
   formatLogs,
+  formatMoney,
+  statusSummary,
+  timeAgo,
+  type StatusSummary,
   liveUrl,
   looksLikeApiKey,
   looksLikeMcpToken,
@@ -191,8 +195,10 @@ export function activate(ctx: vscode.ExtensionContext) {
   const sites = new ListProvider(session, "sites");
   const out = vscode.window.createOutputChannel("Zinn Digital");
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
-  status.command = "zinn.openLive";
+  status.command = "zinn.statusMenu";
   ctx.subscriptions.push(out, status);
+  // ZDGROW-08: what the status bar last showed, so its menu acts on exactly that.
+  let shown: StatusSummary | undefined;
 
   const syncContext = async () => {
     await vscode.commands.executeCommand("setContext", "zinn.signedIn", await session.signedIn());
@@ -202,18 +208,68 @@ export function activate(ctx: vscode.ExtensionContext) {
     const linked = ctx.workspaceState.get<string>(LINKED_APP);
     const client = await session.apiClient();
     if (!linked || !client) {
+      shown = undefined;
       status.hide();
       return;
     }
     try {
       const app = await client.getApp(linked);
-      status.text = `$(rocket) ${app.name}: ${app.status}`;
-      status.tooltip = vscode.l10n.t("Open {0}", liveUrl(app));
+      const [releases, plans] = await Promise.all([
+        client.releases(app.id).catch(() => []),
+        client.plans().catch(() => []),
+      ]);
+      shown = statusSummary(app, releases, plans);
+      const lang = vscode.env.language || "en";
+      const parts = [`$(rocket) ${app.name}: ${app.status}`];
+      if (shown.lastRelease)
+        parts.push(
+          `r${shown.lastRelease.number} ${timeAgo(shown.lastRelease.created_at, new Date(), lang)}`,
+        );
+      if (shown.monthly)
+        parts.push(
+          shown.monthly.minor === 0
+            ? vscode.l10n.t("free")
+            : vscode.l10n.t(
+                "{0}/mo",
+                formatMoney(shown.monthly.minor, shown.monthly.currency, lang),
+              ),
+        );
+      status.text = parts.join(" · ");
+      const tip = new vscode.MarkdownString(undefined, true);
+      tip.isTrusted = { enabledCommands: ["zinn.openLive", "zinn.rollbackPrevious", "zinn.logs"] };
+      tip.appendMarkdown(`**${app.name}**: ${app.status}\n\n`);
+      if (shown.lastRelease)
+        tip.appendMarkdown(
+          vscode.l10n.t(
+            "Last deploy: release {0}, {1} ({2})",
+            String(shown.lastRelease.number),
+            shown.lastRelease.status,
+            timeAgo(shown.lastRelease.created_at, new Date(), lang),
+          ) + "\n\n",
+        );
+      if (shown.monthly)
+        tip.appendMarkdown(
+          vscode.l10n.t(
+            "Plan cost this month: {0}",
+            formatMoney(shown.monthly.minor, shown.monthly.currency, lang),
+          ) + "\n\n",
+        );
+      tip.appendMarkdown(`[${vscode.l10n.t("Open {0}", liveUrl(app))}](command:zinn.openLive)`);
+      if (shown.rollbackTo)
+        tip.appendMarkdown(
+          ` · [${vscode.l10n.t("Roll back to release {0}", String(shown.rollbackTo.number))}](command:zinn.rollbackPrevious)`,
+        );
+      tip.appendMarkdown(` · [${vscode.l10n.t("Logs")}](command:zinn.logs)`);
+      status.tooltip = tip;
       status.show();
     } catch {
+      shown = undefined;
       status.hide();
     }
   };
+  // Keep the bar current while the editor is open (one light read a minute, only when linked).
+  const ticker = setInterval(() => void refreshStatus(), 60_000);
+  ctx.subscriptions.push({ dispose: () => clearInterval(ticker) });
 
   const refreshAll = () => {
     session.reset();
@@ -492,6 +548,58 @@ export function activate(ctx: vscode.ExtensionContext) {
       out.appendLine(text || vscode.l10n.t("{0} has no log output yet.", app.name));
       out.show(true);
       return text;
+    }),
+    // ZDGROW-08: one click from the status bar back to the release before this one.
+    run("zinn.rollbackPrevious", async () => {
+      await refreshStatus();
+      const s = shown;
+      if (!s) {
+        void vscode.window.showInformationMessage(
+          vscode.l10n.t(
+            "Link this workspace to an app first (Zinn: Link this workspace to the app).",
+          ),
+        );
+        return undefined;
+      }
+      if (!s.rollbackTo) {
+        void vscode.window.showInformationMessage(
+          vscode.l10n.t("There is no earlier release to roll back to."),
+        );
+        return undefined;
+      }
+      const ok = await vscode.window.showWarningMessage(
+        vscode.l10n.t("Roll {0} back to release {1}?", s.app.name, String(s.rollbackTo.number)),
+        { modal: true },
+        vscode.l10n.t("Roll back"),
+      );
+      if (ok !== vscode.l10n.t("Roll back")) return undefined;
+      return vscode.commands.executeCommand(
+        "zinn.rollback",
+        { kind: "app", app: s.app },
+        s.rollbackTo.number,
+      );
+    }),
+    run("zinn.statusMenu", async () => {
+      await refreshStatus();
+      const s = shown;
+      if (!s) return undefined;
+      const items: (vscode.QuickPickItem & { cmd: string })[] = [
+        { label: `$(globe) ${vscode.l10n.t("Open {0}", liveUrl(s.app))}`, cmd: "zinn.openLive" },
+        { label: `$(output) ${vscode.l10n.t("Logs")}`, cmd: "zinn.logs" },
+        { label: `$(cloud-upload) ${vscode.l10n.t("Deploy {0}", s.app.name)}`, cmd: "zinn.deploy" },
+      ];
+      if (s.rollbackTo)
+        items.splice(1, 0, {
+          label: `$(history) ${vscode.l10n.t("Roll back to release {0}", String(s.rollbackTo.number))}`,
+          description: s.rollbackTo.created_at,
+          cmd: "zinn.rollbackPrevious",
+        });
+      const chosen = await vscode.window.showQuickPick(items, { placeHolder: s.app.name });
+      if (!chosen) return undefined;
+      const node = { kind: "app", app: s.app };
+      return chosen.cmd === "zinn.rollbackPrevious"
+        ? vscode.commands.executeCommand(chosen.cmd)
+        : vscode.commands.executeCommand(chosen.cmd, node);
     }),
   );
 

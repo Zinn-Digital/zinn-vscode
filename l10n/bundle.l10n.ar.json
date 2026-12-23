@@ -32,5 +32,11 @@
   "Your Zinn API key was not accepted. Run “Zinn: Sign in with an API key” with a current key.": "لم يُقبل مفتاح Zinn API الخاص بك. شغّل «Zinn: تسجيل الدخول بمفتاح API» بمفتاح صالح.",
   "Zinn MCP token": "رمز Zinn MCP",
   "{0} has no log output yet.": "لا توجد سجلات لـ {0} بعد.",
-  "{0} is rolling back to release {1}.": "يجري إرجاع {0} إلى الإصدار {1}."
+  "{0} is rolling back to release {1}.": "يجري إرجاع {0} إلى الإصدار {1}.",
+  "Last deploy: release {0}, {1} ({2})": "آخر نشر: الإصدار {0}، {1} ({2})",
+  "Link this workspace to an app first (Zinn: Link this workspace to the app).": "اربط مساحة العمل هذه بتطبيق أولاً (Zinn: ربط مساحة العمل هذه بالتطبيق).",
+  "Plan cost this month: {0}": "تكلفة الخطة هذا الشهر: {0}",
+  "Roll back to release {0}": "التراجع إلى الإصدار {0}",
+  "free": "مجاني",
+  "{0}/mo": "{0}/شهريًا"
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Status bar for the linked app now shows the last deploy, the plan cost this month and a one-click roll back to the previous release (new commands: Roll back to the previous release, App status actions). Refreshes every minute.
+
 ## 1.0.1 (2026-12-23)
 
 - The extension is now listed as **Zinn Deploy** (same publisher, `zinn-digital`).

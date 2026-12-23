@@ -17,5 +17,7 @@
   "cmd.openDashboard": "Open in the dashboard",
   "config.apiUrl": "The Zinn Digital API address. Change it only if support asks you to.",
   "config.dashboardUrl": "The Zinn Digital dashboard address, used for links.",
-  "config.organizationId": "Optional. For a reseller or agency key: the client organisation to act for (sent as `X-Zinn-Org`). Leave empty for your own organisation."
+  "config.organizationId": "Optional. For a reseller or agency key: the client organisation to act for (sent as `X-Zinn-Org`). Leave empty for your own organisation.",
+  "cmd.rollbackPrevious": "Roll back to the previous release",
+  "cmd.statusMenu": "App status actions"
 }

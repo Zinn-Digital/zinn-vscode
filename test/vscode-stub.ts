@@ -27,7 +27,21 @@ export const registry = {
   context: new Map<string, unknown>(),
   messages: [] as string[],
   opened: [] as string[],
+  status: undefined as
+    { text: string; tooltip: unknown; command: string; visible: boolean } | undefined,
 };
+
+export class MarkdownString {
+  isTrusted: unknown = false;
+  constructor(
+    public value = "",
+    readonly supportThemeIcons = false,
+  ) {}
+  appendMarkdown(v: string) {
+    this.value += v;
+    return this;
+  }
+}
 
 export const answers = {
   input: [] as (string | undefined)[],
@@ -102,14 +116,23 @@ const note = (m: string) => {
 };
 export const window = {
   createOutputChannel: () => ({ appendLine() {}, clear() {}, show() {}, dispose() {} }),
-  createStatusBarItem: () => ({
-    text: "",
-    tooltip: "",
-    command: "",
-    show() {},
-    hide() {},
-    dispose() {},
-  }),
+  createStatusBarItem: () => {
+    const item = {
+      text: "",
+      tooltip: "" as unknown,
+      command: "",
+      visible: false,
+      show() {
+        item.visible = true;
+      },
+      hide() {
+        item.visible = false;
+      },
+      dispose() {},
+    };
+    registry.status = item;
+    return item;
+  },
   registerTreeDataProvider: (id: string, p: unknown) => {
     registry.trees.set(id, p);
     return { dispose() {} };
@@ -130,6 +153,7 @@ export const window = {
 };
 
 export const env = {
+  language: "en",
   openExternal: async (u: Uri) => {
     registry.opened.push(u.toString());
     return true;

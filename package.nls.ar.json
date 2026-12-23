@@ -17,5 +17,7 @@
   "cmd.openDashboard": "فتح في لوحة التحكم",
   "config.apiUrl": "عنوان واجهة Zinn Digital API. لا تغيّره إلا إذا طلب منك الدعم ذلك.",
   "config.dashboardUrl": "عنوان لوحة تحكم Zinn Digital، ويُستخدم للروابط.",
-  "config.organizationId": "اختياري. لمفتاح موزّع أو وكالة: مؤسسة العميل التي تعمل باسمها (يُرسل كـ `X-Zinn-Org`). اتركه فارغًا لمؤسستك."
+  "config.organizationId": "اختياري. لمفتاح موزّع أو وكالة: مؤسسة العميل التي تعمل باسمها (يُرسل كـ `X-Zinn-Org`). اتركه فارغًا لمؤسستك.",
+  "cmd.rollbackPrevious": "التراجع إلى الإصدار السابق",
+  "cmd.statusMenu": "إجراءات حالة التطبيق"
 }

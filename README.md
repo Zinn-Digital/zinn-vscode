@@ -13,7 +13,7 @@ Works in VS Code, Cursor, Windsurf, VSCodium and every editor that installs from
 - **Logs.** Stream an app's recent logs into an output panel.
 - **Open live URL** and **Open in the dashboard** from the tree or the command palette.
 - **Sites view.** Your hosting sites at a glance.
-- **Status bar** showing the linked app for this workspace.
+- **Status bar** for the app this workspace is linked to: live state, the last deploy (release and how long ago), what its plan costs this month, and a one-click roll back to the previous release (one confirmation). Click it for open, logs, deploy and roll back.
 - English and Arabic interface.
 
 ## Getting started

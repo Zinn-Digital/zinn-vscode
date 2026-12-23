@@ -14,6 +14,7 @@ export type ContainerRelease = components["schemas"]["ContainerRelease"];
 export type ContainerLogs = components["schemas"]["ContainerLogs"];
 export type Site = components["schemas"]["Site"];
 export type ApiKeyInfo = components["schemas"]["CurrentApiKey"];
+export type ContainerPlan = components["schemas"]["ContainerAppList"]["plans"][number];
 
 /** Why a call failed, in the four kinds the user can do something different about. */
 export type ApiFailureKind =
@@ -155,11 +156,24 @@ export class ZinnClient {
   }
 
   async listApps(): Promise<ContainerApp[]> {
+    return (await this.appsAndPlans()).results;
+  }
+
+  /** The container plans with their monthly prices (same list call; kept for the client's life). */
+  async plans(): Promise<ContainerPlan[]> {
+    if (!this.plansMemo) this.plansMemo = (await this.appsAndPlans()).plans;
+    return this.plansMemo;
+  }
+
+  private plansMemo?: ContainerPlan[];
+
+  private async appsAndPlans() {
     const org_id = await this.orgId();
     const body = await guarded(() =>
       this.raw.GET("/v1/containers", { params: { query: { org_id } } }),
     );
-    return body.results;
+    this.plansMemo = body.plans;
+    return body;
   }
 
   async getApp(appId: string): Promise<ContainerApp> {
@@ -305,6 +319,53 @@ export function formatLogs(logs: ContainerLogs): string {
 }
 
 /** A release a person may roll back TO: not the current one, and one that actually ran. */
+/**
+ * What the editor's status bar says about the linked app (ZDGROW-08): its live state, the last
+ * deploy (the newest release, whatever became of it), what its plan costs a month, and the
+ * release a one-click roll back returns to (the newest earlier release that did not fail).
+ */
+export interface StatusSummary {
+  app: ContainerApp;
+  lastRelease?: ContainerRelease;
+  /** Absent when the app's plan is not in the catalogue: a price is never guessed. */
+  monthly?: { minor: number; currency: string };
+  rollbackTo?: ContainerRelease;
+}
+
+export function statusSummary(
+  app: ContainerApp,
+  releases: ContainerRelease[],
+  plans: ContainerPlan[],
+): StatusSummary {
+  const out: StatusSummary = { app };
+  const newest = [...releases].sort((a, b) => b.number - a.number)[0];
+  if (newest) out.lastRelease = newest;
+  const plan = plans.find((p) => p.code === app.plan);
+  if (plan) out.monthly = { minor: plan.price_minor, currency: plan.currency };
+  const target = rollbackTargets(releases, app.current_release)[0];
+  if (target) out.rollbackTo = target;
+  return out;
+}
+
+/** Money from integer minor units (never a float in transit), in the editor's language. */
+export function formatMoney(minor: number, currency: string, locale = "en"): string {
+  const fmt = new Intl.NumberFormat(locale, { style: "currency", currency });
+  const digits = fmt.resolvedOptions().maximumFractionDigits ?? 2;
+  return fmt.format(minor / 10 ** digits);
+}
+
+/** "3 hours ago" in the editor's language, from an ISO time. */
+export function timeAgo(iso: string, now: Date, locale = "en"): string {
+  const seconds = Math.round((new Date(iso).getTime() - now.getTime()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const abs = Math.abs(seconds);
+  if (abs < 60) return rtf.format(seconds, "second");
+  if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
+  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), "hour");
+  if (abs < 86400 * 30) return rtf.format(Math.round(seconds / 86400), "day");
+  return rtf.format(Math.round(seconds / (86400 * 30)), "month");
+}
+
 export function rollbackTargets(
   releases: ContainerRelease[],
   current: number | null | undefined,

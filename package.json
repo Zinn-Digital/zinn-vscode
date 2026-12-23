@@ -136,6 +136,18 @@
         "command": "zinn.openDashboard",
         "title": "%cmd.openDashboard%",
         "category": "Zinn"
+      },
+      {
+        "command": "zinn.rollbackPrevious",
+        "title": "%cmd.rollbackPrevious%",
+        "category": "Zinn",
+        "icon": "$(history)"
+      },
+      {
+        "command": "zinn.statusMenu",
+        "title": "%cmd.statusMenu%",
+        "category": "Zinn",
+        "icon": "$(rocket)"
       }
     ],
     "menus": {
