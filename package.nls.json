@@ -1,5 +1,5 @@
 {
-  "ext.displayName": "Zinn Digital",
+  "ext.displayName": "Zinn Deploy",
   "ext.description": "Deploy, roll back and watch your Zinn® Deploy apps and sites from the editor, and give your editor's AI the Zinn MCP server.",
   "mcp.label": "Zinn Digital",
   "view.apps": "Apps",

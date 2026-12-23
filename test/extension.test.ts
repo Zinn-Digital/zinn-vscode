@@ -100,8 +100,10 @@ describe("activation", () => {
     const calls = (globalThis.fetch as unknown as { mock: { calls: [Request][] } }).mock.calls.map(
       (c) => c[0],
     );
-    const list = calls.find((r) => r.url.endsWith("/v1/containers"));
+    const list = calls.find((r) => new URL(r.url).pathname === "/v1/containers");
     expect(list?.headers.get("x-zinn-org")).toBe("org-1");
+    // The engine scopes the list by the org_id QUERY, not the header (sub-account orgs got []).
+    expect(new URL(list?.url ?? "http://x").searchParams.get("org_id")).toBe("org-1");
   });
 
   it("sign out removes both credentials", async () => {

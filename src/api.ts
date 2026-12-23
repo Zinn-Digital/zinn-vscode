@@ -141,8 +141,24 @@ export class ZinnClient {
     return out;
   }
 
+  private orgIdMemo: string | undefined;
+
+  /**
+   * The organisation a per-org list answers for. `GET /v1/containers` returns [] for a key
+   * whose org has sub-accounts unless `org_id` is sent (the engine refuses to guess), so the
+   * configured org wins, else the org the key itself belongs to (`getCurrentApiKey`).
+   */
+  async orgId(): Promise<string> {
+    if (this.opts.organizationId) return this.opts.organizationId;
+    if (!this.orgIdMemo) this.orgIdMemo = (await this.currentKey()).org_id;
+    return this.orgIdMemo;
+  }
+
   async listApps(): Promise<ContainerApp[]> {
-    const body = await guarded(() => this.raw.GET("/v1/containers", {}));
+    const org_id = await this.orgId();
+    const body = await guarded(() =>
+      this.raw.GET("/v1/containers", { params: { query: { org_id } } }),
+    );
     return body.results;
   }
 

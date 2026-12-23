@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (2026-12-23)
+
+- The extension is now listed as **Zinn Deploy** (same publisher, `zinn-digital`).
+- Published to both the Visual Studio Marketplace and Open VSX automatically on every version bump.
+
 ## 1.0.0 (2026-12-20)
 
 - First release.

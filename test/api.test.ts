@@ -106,8 +106,25 @@ describe("ZinnClient", () => {
     expect(apps.map((a) => a.name)).toEqual(["shop"]);
     expect(f.calls[0].headers.get("authorization")).toBe(`Bearer ${KEY}`);
     expect(f.calls[0].headers.get("x-zinn-org")).toBe("org-9");
-    expect(f.calls[0].url).toBe("https://api.example.test/v1/containers");
+    expect(f.calls[0].url).toBe("https://api.example.test/v1/containers?org_id=org-9");
     expect(f.calls[0].url).not.toContain(KEY);
+  });
+
+  it("sends the key's own org_id on the apps list when no org is configured (sub-account orgs)", async () => {
+    const f = fakeFetch({
+      "GET /v1/api-keys/current": () => ({ status: 200, body: { org_id: "org-parent" } }),
+      "GET /v1/containers": (call) => ({
+        status: 200,
+        body: {
+          results: new URL(call.url).searchParams.get("org_id") === "org-parent" ? [app] : [],
+          open: true,
+        },
+      }),
+    });
+    const c = new ZinnClient({ baseUrl: "https://api.example.test", apiKey: KEY, fetch: f.fetch });
+    expect((await c.listApps()).map((a) => a.name)).toEqual(["shop"]);
+    await c.listApps();
+    expect(f.calls.filter((x) => x.url.includes("/api-keys/current"))).toHaveLength(1);
   });
 
   it("follows the sites cursor to the last page instead of stopping at the first", async () => {
@@ -278,11 +295,14 @@ describe("helpers", () => {
   it("labels each pod's block and flags a pod that is not ready", () => {
     const text = formatLogs({
       lines: 2,
+      cause: { cause: "", name: "" },
       previous: false,
       pods: [{ pod: "p1", ready: false, restarts: 2, text: "boom" }],
     });
     expect(text).toContain("p1 (not ready) · restarts 2");
     expect(text).toContain("boom");
-    expect(formatLogs({ lines: 0, previous: false, pods: [] })).toBe("");
+    expect(
+      formatLogs({ lines: 0, previous: false, pods: [], cause: { cause: "", name: "" } }),
+    ).toBe("");
   });
 });
