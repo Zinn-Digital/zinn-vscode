@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 (2026-12-24)
 
 - Status bar for the linked app now shows the last deploy, the plan cost this month and a one-click roll back to the previous release (new commands: Roll back to the previous release, App status actions). Refreshes every minute.
 
