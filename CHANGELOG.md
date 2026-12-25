@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (2026-12-25)
+
+- The listing now says what every Zinn Deploy app gets: deploy before you sign up, keys in code stopped before the build, package checks after every build, and fix-it steps your editor's AI can apply.
+
 ## 1.0.2 (2026-12-24)
 
 - Status bar for the linked app now shows the last deploy, the plan cost this month and a one-click roll back to the previous release (new commands: Roll back to the previous release, App status actions). Refreshes every minute.

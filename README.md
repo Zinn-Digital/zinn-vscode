@@ -16,6 +16,14 @@ Works in VS Code, Cursor, Windsurf, VSCodium and every editor that installs from
 - **Status bar** for the app this workspace is linked to: live state, the last deploy (release and how long ago), what its plan costs this month, and a one-click roll back to the previous release (one confirmation). Click it for open, logs, deploy and roll back.
 - English and Arabic interface.
 
+## What every Zinn Deploy app gets
+
+- **Deploy before you sign up.** Run `npx @zinn-digital/zinn deploy` in a public Git repository and get a live address with no account. It stays up for 24 hours; claim it with a free account to keep it.
+- **Keys pasted into code are stopped.** Before every build Zinn Deploy looks for API keys and private keys, and if it finds one the build stops before anything is deployed. The build log names the file and line, never the key.
+- **Fake, lookalike and vulnerable packages caught.** Every package your app depends on is checked after each build.
+- **Fix it automatically.** When a build fails or your app stops, the app's page reads the logs and tells you the cause and the steps to fix it, also as JSON that your editor's AI can apply through the Zinn® MCP server.
+- **Deploy on every push** to GitHub, a preview app for every pull request, and one-click rollback.
+
 ## Getting started
 
 1. Install the extension.
@@ -34,6 +42,7 @@ To use only the MCP server you do not need a key at all: ask your editor's AI to
 
 ## Links
 
+- Zinn Deploy: https://zinndigital.com/container-hosting
 - Developers: https://zinndigital.com/developers
 - MCP server: https://zinndigital.com/developers/mcp
 - Support: https://zinndigital.com/contact
