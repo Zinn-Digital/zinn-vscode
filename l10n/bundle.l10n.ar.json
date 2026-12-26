@@ -72,5 +72,19 @@
   "{0} added. Now point a CNAME record for {0} at {1}.": "أُضيف {0}. وجّه الآن سجل CNAME الخاص بـ {0} إلى {1}.",
   "Copied {0}.": "نُسخ {0}.",
   "Waiting for the build to print something…": "في انتظار أول مخرجات البناء…",
-  "This build left no log.": "لم يترك هذا البناء أي سجل."
+  "This build left no log.": "لم يترك هذا البناء أي سجل.",
+  "created": "تم الإنشاء",
+  "deploying": "قيد النشر",
+  "running": "قيد التشغيل",
+  "suspended": "معلّق",
+  "sleeping": "في وضع السكون",
+  "deleting": "جارٍ الحذف",
+  "deleted": "محذوف",
+  "pending": "قيد الانتظار",
+  "live": "منشور",
+  "superseded": "حلّ محله إصدار أحدث",
+  "provisioning": "قيد الإعداد",
+  "active": "نشط",
+  "restricted": "مقيد",
+  "quarantined": "قيد الحجر الصحي"
 }

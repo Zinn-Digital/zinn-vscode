@@ -20,6 +20,7 @@ import {
   type ContainerBuild,
   type ZinnClient,
 } from "./api";
+import { statusWord } from "./status";
 
 const PANEL_APP = "zinn.panelApp";
 /** How often an unfinished build is read again. */
@@ -99,7 +100,7 @@ class PanelProvider implements vscode.TreeDataProvider<PanelNode> {
       return item;
     }
     const b = node.build;
-    const item = new vscode.TreeItem(`#${b.number} ${buildStatus(b.status)}`);
+    const item = new vscode.TreeItem(`#${b.number} ${statusWord(b.status)}`);
     item.id = `build:${b.id}`;
     item.description = [
       buildSource(b),
@@ -167,21 +168,6 @@ class PanelProvider implements vscode.TreeDataProvider<PanelNode> {
     if (this.timer) clearTimeout(this.timer);
     this.timer = undefined;
     if (busy && this.view?.visible) this.timer = setTimeout(() => this.refresh(), REFRESH_MS);
-  }
-}
-
-export function buildStatus(status: string): string {
-  switch (status) {
-    case "queued":
-      return vscode.l10n.t("queued");
-    case "building":
-      return vscode.l10n.t("building");
-    case "succeeded":
-      return vscode.l10n.t("succeeded");
-    case "failed":
-      return vscode.l10n.t("failed");
-    default:
-      return status;
   }
 }
 
@@ -422,7 +408,7 @@ export function registerPanels(deps: PanelDeps) {
         const text = formatBuildLog(
           b,
           s.app.name,
-          buildStatus(b.status),
+          statusWord(b.status),
           buildInProgress(b.status)
             ? vscode.l10n.t("Waiting for the build to print something…")
             : vscode.l10n.t("This build left no log."),

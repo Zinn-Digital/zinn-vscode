@@ -8,6 +8,7 @@
  * ⛔ This module imports nothing from `vscode`: it is the part unit tests drive directly.
  */
 import { createApiClient, type components, type ZinnApiClient } from "@zinn/sdk-ts";
+import { refusalFrom, type Refusal } from "./refusals";
 
 export type ContainerApp = components["schemas"]["ContainerApp"];
 export type ContainerRelease = components["schemas"]["ContainerRelease"];
@@ -27,6 +28,8 @@ export class ApiFailure extends Error {
     readonly kind: ApiFailureKind,
     readonly status: number,
     message: string,
+    /** Why, as a key the client translates (`refusals.ts`). */
+    readonly refusal?: Refusal,
   ) {
     super(message);
     this.name = "ApiFailure";
@@ -83,7 +86,12 @@ export interface ZinnClientOptions {
 function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.error !== undefined || !result.response.ok) {
     const status = result.response.status;
-    throw new ApiFailure(failureKind(status), status, errorDetail(result.error, status));
+    throw new ApiFailure(
+      failureKind(status),
+      status,
+      errorDetail(result.error, status),
+      refusalFrom(result.error),
+    );
   }
   return result.data as T;
 }

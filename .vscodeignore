@@ -1,10 +1,6 @@
-src/api.ts
-src/extension.ts
-test/api.test.ts
-test/e2e
-test/extension.test.ts
-test/vscode-stub.ts
-scripts/l10n-keys.mjs
+src/**
+test/**
+scripts/**
 .vscode-test/extensions
 .vscode-test/user-data
 .vscode-test/vscode-linux-x64-1.151.1

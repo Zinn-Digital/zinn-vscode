@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-26)
+
+- The status of an app, release, build or site is shown in the editor's language in every view, menu and message.
+- When the platform turns a request down, the reason is shown in the editor's language too.
+
 ## 1.1.0 (2026-12-25)
 
 - New **Environment** panel: see an app's variables, add, change and remove them, and store secrets that are never shown again.

@@ -34,6 +34,8 @@ import {
   type Site,
 } from "./api";
 import { registerPanels } from "./panels";
+import { refusalText } from "./refusals";
+import { statusWord } from "./status";
 
 export const SECRET_API_KEY = "zinn.apiKey";
 export const SECRET_MCP_TOKEN = "zinn.mcpToken";
@@ -53,15 +55,16 @@ function config() {
 
 export function describeFailure(err: unknown): string {
   if (err instanceof ApiFailure) {
+    const why = refusalText(err.refusal, vscode.env.language) ?? err.message;
     switch (err.kind) {
       case "auth":
         return vscode.l10n.t(
           "Your Zinn API key was not accepted. Run “Zinn: Sign in with an API key” with a current key.",
         );
       case "forbidden":
-        return vscode.l10n.t("Your API key does not have permission for this: {0}", err.message);
+        return vscode.l10n.t("Your API key does not have permission for this: {0}", why);
       case "payment":
-        return vscode.l10n.t("This needs a paid plan or a payment first: {0}", err.message);
+        return vscode.l10n.t("This needs a paid plan or a payment first: {0}", why);
       case "not_found":
         return vscode.l10n.t(
           "Not found. It may have been deleted, or it belongs to another organisation.",
@@ -69,7 +72,7 @@ export function describeFailure(err: unknown): string {
       case "network":
         return vscode.l10n.t("Could not reach the Zinn API: {0}", err.message);
       default:
-        return vscode.l10n.t("The Zinn API answered with an error: {0}", err.message);
+        return vscode.l10n.t("The Zinn API answered with an error: {0}", why);
     }
   }
   return err instanceof Error ? err.message : String(err);
@@ -137,8 +140,8 @@ class ListProvider implements vscode.TreeDataProvider<Node> {
       const a = node.app;
       const item = new vscode.TreeItem(a.name);
       item.id = `app:${a.id}`;
-      item.description = `${a.status}${a.current_release ? ` · r${a.current_release}` : ""}`;
-      item.tooltip = `${liveUrl(a)}\n${a.status_detail || a.status}`;
+      item.description = `${statusWord(a.status)}${a.current_release ? ` · r${a.current_release}` : ""}`;
+      item.tooltip = `${liveUrl(a)}\n${a.status_detail || statusWord(a.status)}`;
       item.contextValue = "zinnApp";
       item.iconPath = new vscode.ThemeIcon(
         a.status === "running"
@@ -154,7 +157,7 @@ class ListProvider implements vscode.TreeDataProvider<Node> {
     const s = node.site;
     const item = new vscode.TreeItem(s.primary_domain);
     item.id = `site:${s.id}`;
-    item.description = `${s.status} · ${s.stack_type}`;
+    item.description = `${statusWord(s.status)} · ${s.stack_type}`;
     item.tooltip = siteUrl(s);
     item.contextValue = "zinnSite";
     item.iconPath = new vscode.ThemeIcon(s.status === "active" ? "globe" : "warning");
@@ -222,7 +225,7 @@ export function activate(ctx: vscode.ExtensionContext) {
       ]);
       shown = statusSummary(app, releases, plans);
       const lang = vscode.env.language || "en";
-      const parts = [`$(rocket) ${app.name}: ${app.status}`];
+      const parts = [`$(rocket) ${app.name}: ${statusWord(app.status)}`];
       if (shown.lastRelease)
         parts.push(
           `r${shown.lastRelease.number} ${timeAgo(shown.lastRelease.created_at, new Date(), lang)}`,
@@ -239,13 +242,13 @@ export function activate(ctx: vscode.ExtensionContext) {
       status.text = parts.join(" · ");
       const tip = new vscode.MarkdownString(undefined, true);
       tip.isTrusted = { enabledCommands: ["zinn.openLive", "zinn.rollbackPrevious", "zinn.logs"] };
-      tip.appendMarkdown(`**${app.name}**: ${app.status}\n\n`);
+      tip.appendMarkdown(`**${app.name}**: ${statusWord(app.status)}\n\n`);
       if (shown.lastRelease)
         tip.appendMarkdown(
           vscode.l10n.t(
             "Last deploy: release {0}, {1} ({2})",
             String(shown.lastRelease.number),
-            shown.lastRelease.status,
+            statusWord(shown.lastRelease.status),
             timeAgo(shown.lastRelease.created_at, new Date(), lang),
           ) + "\n\n",
         );
@@ -348,7 +351,11 @@ export function activate(ctx: vscode.ExtensionContext) {
       return undefined;
     }
     const chosen = await vscode.window.showQuickPick(
-      list.map((a) => ({ label: a.name, description: `${a.status} · ${liveUrl(a)}`, app: a })),
+      list.map((a) => ({
+        label: a.name,
+        description: `${statusWord(a.status)} · ${liveUrl(a)}`,
+        app: a,
+      })),
       { placeHolder: vscode.l10n.t("Choose an app") },
     );
     return chosen?.app;
@@ -496,7 +503,7 @@ export function activate(ctx: vscode.ExtensionContext) {
             "Release {0} of {1} is {2}.",
             String(release.number),
             app.name,
-            release.status,
+            statusWord(release.status),
           ),
           vscode.l10n.t("Open"),
           vscode.l10n.t("Logs"),
@@ -526,7 +533,7 @@ export function activate(ctx: vscode.ExtensionContext) {
           options.map((r) => ({
             label: `r${r.number}`,
             description: r.image,
-            detail: `${r.status} · ${r.created_at}`,
+            detail: `${statusWord(r.status)} · ${r.created_at}`,
             n: r.number,
           })),
           { placeHolder: vscode.l10n.t("Roll {0} back to which release?", app.name) },
