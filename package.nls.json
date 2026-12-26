@@ -1,6 +1,6 @@
 {
   "ext.displayName": "Zinn Deploy",
-  "ext.description": "Deploy, roll back and watch your Zinn® Deploy apps and sites from the editor, and give your editor's AI the Zinn MCP server.",
+  "ext.description": "Deploy, roll back and watch your Zinn® Deploy apps, edit their environment and domains, read build logs, and give your editor's AI the Zinn MCP server.",
   "mcp.label": "Zinn Digital",
   "view.apps": "Apps",
   "view.sites": "Sites",
@@ -19,5 +19,17 @@
   "config.dashboardUrl": "The Zinn Digital dashboard address, used for links.",
   "config.organizationId": "Optional. For a reseller or agency key: the client organisation to act for (sent as `X-Zinn-Org`). Leave empty for your own organisation.",
   "cmd.rollbackPrevious": "Roll back to the previous release",
-  "cmd.statusMenu": "App status actions"
+  "cmd.statusMenu": "App status actions",
+  "view.env": "Environment",
+  "view.domains": "Domains",
+  "view.builds": "Builds",
+  "cmd.panels.chooseApp": "Choose which app the panels show",
+  "cmd.env.add": "Add an environment variable or secret",
+  "cmd.env.edit": "Change the value",
+  "cmd.env.remove": "Remove the variable",
+  "cmd.domains.add": "Add a domain",
+  "cmd.domains.remove": "Remove the domain",
+  "cmd.domains.open": "Open the address",
+  "cmd.domains.copyTarget": "Copy the address your CNAME points at",
+  "cmd.buildLog": "Show the build log"
 }

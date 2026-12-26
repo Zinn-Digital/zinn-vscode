@@ -7,6 +7,7 @@
  *   stored (Zinn: Set MCP token) it sends that instead.
  * - An activity-bar view of the organisation's apps and sites, from the public REST API with a
  *   per-organisation API key kept in VS Code SecretStorage (never in settings.json).
+ * - Environment, Domains and Builds panels for the selected app (`panels.ts`).
  * - Deploy, roll back, logs and the live URL for a Zinn® Deploy app, and a status-bar item for the
  *   app this workspace is linked to.
  *
@@ -32,6 +33,7 @@ import {
   type ContainerApp,
   type Site,
 } from "./api";
+import { registerPanels } from "./panels";
 
 export const SECRET_API_KEY = "zinn.apiKey";
 export const SECRET_MCP_TOKEN = "zinn.mcpToken";
@@ -271,16 +273,26 @@ export function activate(ctx: vscode.ExtensionContext) {
   const ticker = setInterval(() => void refreshStatus(), 60_000);
   ctx.subscriptions.push({ dispose: () => clearInterval(ticker) });
 
+  const appsView = vscode.window.createTreeView("zinn.apps", { treeDataProvider: apps });
+
   const refreshAll = () => {
     session.reset();
     apps.refresh();
     sites.refresh();
+    late.panels?.refresh();
     void refreshStatus();
     void syncContext();
   };
+  // Set once the commands' shared helpers below exist.
+  const late: { panels?: ReturnType<typeof registerPanels> } = {};
 
   ctx.subscriptions.push(
-    vscode.window.registerTreeDataProvider("zinn.apps", apps),
+    appsView,
+    // Selecting an app points the Environment, Domains and Builds panels at it.
+    appsView.onDidChangeSelection((e) => {
+      const node = e.selection[0];
+      if (node?.kind === "app") void late.panels?.select(node.app);
+    }),
     vscode.window.registerTreeDataProvider("zinn.sites", sites),
     ctx.secrets.onDidChange((e) => {
       if (e.key === SECRET_API_KEY) refreshAll();
@@ -603,11 +615,25 @@ export function activate(ctx: vscode.ExtensionContext) {
     }),
   );
 
+  late.panels = registerPanels({
+    ctx,
+    client: () => session.apiClient(),
+    linkedApp: () => ctx.workspaceState.get<string>(LINKED_APP),
+    chooseApp: () => pickApp({ kind: "message", text: "" }),
+    describeFailure,
+    run,
+    idempotencyKey: newIdempotencyKey,
+    changed: () => {
+      apps.refresh();
+      void refreshStatus();
+    },
+  });
+
   void syncContext();
   void refreshStatus();
 
   // Exposed for the end-to-end test run (test/e2e), which drives a real VS Code.
-  return { session, apps, sites };
+  return { session, apps, sites, panels: late.panels };
 }
 
 export function deactivate() {}

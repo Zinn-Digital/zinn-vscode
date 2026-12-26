@@ -2,7 +2,7 @@
   "name": "zinn",
   "displayName": "%ext.displayName%",
   "description": "%ext.description%",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "publisher": "zinn-digital",
   "license": "MIT",
   "private": true,
@@ -65,6 +65,21 @@
         {
           "id": "zinn.sites",
           "name": "%view.sites%"
+        },
+        {
+          "id": "zinn.env",
+          "name": "%view.env%",
+          "when": "zinn.signedIn"
+        },
+        {
+          "id": "zinn.domains",
+          "name": "%view.domains%",
+          "when": "zinn.signedIn"
+        },
+        {
+          "id": "zinn.builds",
+          "name": "%view.builds%",
+          "when": "zinn.signedIn"
         }
       ]
     },
@@ -148,14 +163,83 @@
         "title": "%cmd.statusMenu%",
         "category": "Zinn",
         "icon": "$(rocket)"
+      },
+      {
+        "command": "zinn.panels.chooseApp",
+        "title": "%cmd.panels.chooseApp%",
+        "category": "Zinn",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "zinn.env.add",
+        "title": "%cmd.env.add%",
+        "category": "Zinn",
+        "icon": "$(add)"
+      },
+      {
+        "command": "zinn.env.edit",
+        "title": "%cmd.env.edit%",
+        "category": "Zinn",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "zinn.env.remove",
+        "title": "%cmd.env.remove%",
+        "category": "Zinn",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "zinn.domains.add",
+        "title": "%cmd.domains.add%",
+        "category": "Zinn",
+        "icon": "$(add)"
+      },
+      {
+        "command": "zinn.domains.remove",
+        "title": "%cmd.domains.remove%",
+        "category": "Zinn",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "zinn.domains.open",
+        "title": "%cmd.domains.open%",
+        "category": "Zinn",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "zinn.domains.copyTarget",
+        "title": "%cmd.domains.copyTarget%",
+        "category": "Zinn",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "zinn.buildLog",
+        "title": "%cmd.buildLog%",
+        "category": "Zinn",
+        "icon": "$(output)"
       }
     ],
     "menus": {
       "view/title": [
         {
           "command": "zinn.refresh",
-          "when": "view == zinn.apps || view == zinn.sites",
+          "when": "view == zinn.apps || view == zinn.sites || view == zinn.env || view == zinn.domains || view == zinn.builds",
           "group": "navigation"
+        },
+        {
+          "command": "zinn.env.add",
+          "when": "view == zinn.env && zinn.signedIn",
+          "group": "navigation@1"
+        },
+        {
+          "command": "zinn.domains.add",
+          "when": "view == zinn.domains && zinn.signedIn",
+          "group": "navigation@1"
+        },
+        {
+          "command": "zinn.panels.chooseApp",
+          "when": "zinn.signedIn && view == zinn.env || zinn.signedIn && view == zinn.domains || zinn.signedIn && view == zinn.builds",
+          "group": "navigation@2"
         }
       ],
       "view/item/context": [
@@ -193,6 +277,58 @@
           "command": "zinn.openDashboard",
           "when": "view == zinn.sites && viewItem == zinnSite",
           "group": "1_site@1"
+        },
+        {
+          "command": "zinn.env.edit",
+          "when": "view == zinn.env && viewItem =~ /^zinn(Variable|Secret)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "zinn.env.remove",
+          "when": "view == zinn.env && viewItem =~ /^zinn(Variable|Secret)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "zinn.domains.open",
+          "when": "view == zinn.domains && viewItem =~ /^zinn(BuiltIn)?Domain$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "zinn.domains.copyTarget",
+          "when": "view == zinn.domains && viewItem =~ /^zinn(BuiltIn)?Domain$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "zinn.domains.remove",
+          "when": "view == zinn.domains && viewItem == zinnDomain",
+          "group": "inline@3"
+        },
+        {
+          "command": "zinn.buildLog",
+          "when": "view == zinn.builds && viewItem == zinnBuild",
+          "group": "inline@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "zinn.env.edit",
+          "when": "false"
+        },
+        {
+          "command": "zinn.env.remove",
+          "when": "false"
+        },
+        {
+          "command": "zinn.domains.remove",
+          "when": "false"
+        },
+        {
+          "command": "zinn.domains.open",
+          "when": "false"
+        },
+        {
+          "command": "zinn.domains.copyTarget",
+          "when": "false"
         }
       ]
     },

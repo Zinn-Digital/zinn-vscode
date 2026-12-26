@@ -11,6 +11,8 @@ import { createApiClient, type components, type ZinnApiClient } from "@zinn/sdk-
 
 export type ContainerApp = components["schemas"]["ContainerApp"];
 export type ContainerRelease = components["schemas"]["ContainerRelease"];
+export type ContainerBuild = components["schemas"]["ContainerBuild"];
+export type ContainerAppUpdate = components["schemas"]["ContainerAppUpdate"];
 export type ContainerLogs = components["schemas"]["ContainerLogs"];
 export type Site = components["schemas"]["Site"];
 export type ApiKeyInfo = components["schemas"]["CurrentApiKey"];
@@ -213,6 +215,48 @@ export class ZinnClient {
     );
   }
 
+  /** Change an app's settings. `env` and `custom_domains` REPLACE what is there: send the lot. */
+  async updateApp(appId: string, changes: ContainerAppUpdate): Promise<ContainerApp> {
+    return guarded(() =>
+      this.raw.PATCH("/v1/containers/{app_id}", {
+        params: { path: { app_id: appId } },
+        body: changes,
+      }),
+    );
+  }
+
+  /** Write-only secrets: the app keeps their names, no call ever returns a value. */
+  async setSecrets(
+    appId: string,
+    change: { set?: Record<string, string>; remove?: string[] },
+    idempotencyKey: string,
+  ): Promise<ContainerApp> {
+    return guarded(() =>
+      this.raw.PUT("/v1/containers/{app_id}/secrets", {
+        params: { path: { app_id: appId } },
+        headers: { "Idempotency-Key": idempotencyKey },
+        body: change,
+      }),
+    );
+  }
+
+  /** An app's builds, newest first, without their logs. */
+  async builds(appId: string): Promise<ContainerBuild[]> {
+    const body = await guarded(() =>
+      this.raw.GET("/v1/containers/{app_id}/builds", { params: { path: { app_id: appId } } }),
+    );
+    return [...body.results].sort((a, b) => b.number - a.number);
+  }
+
+  /** One build with the last lines of its log (`log_tail`), which grow while it runs. */
+  async build(appId: string, buildId: string): Promise<ContainerBuild> {
+    return guarded(() =>
+      this.raw.GET("/v1/containers/{app_id}/builds/{build_id}", {
+        params: { path: { app_id: appId, build_id: buildId } },
+      }),
+    );
+  }
+
   async logs(appId: string, lines = 200, previous = false): Promise<ContainerLogs> {
     return guarded(() =>
       this.raw.GET("/v1/containers/{app_id}/logs", {
@@ -316,6 +360,53 @@ export function formatLogs(logs: ContainerLogs): string {
         `── ${p.pod}${p.ready ? "" : " (not ready)"}${p.restarts ? ` · restarts ${p.restarts}` : ""}\n${p.text}`,
     )
     .join("\n\n");
+}
+
+export function buildInProgress(status: string): boolean {
+  return status === "queued" || status === "building";
+}
+
+/** Where a build came from: `github.com/you/app@main`, or nothing for an uploaded folder. */
+export function buildSource(b: Pick<ContainerBuild, "git_url" | "git_ref">): string {
+  if (!b.git_url || b.git_url.startsWith("upload:")) return "";
+  const repo = b.git_url.replace(/^https?:\/\//, "").replace(/\.git$/, "");
+  return b.git_ref ? `${repo}@${b.git_ref}` : repo;
+}
+
+/** A build's page in the output panel: what it is, why it failed, then its log. */
+export function formatBuildLog(
+  b: ContainerBuild,
+  app: string,
+  status: string,
+  noLog: string,
+): string {
+  const head = [`── ${app} #${b.number}: ${status}`];
+  const source = buildSource(b);
+  if (source) head.push(source);
+  if (b.detail) head.push(b.detail);
+  return `${head.join("\n")}\n\n${b.log_tail?.trimEnd() || noLog}\n`;
+}
+
+/** Why a new variable cannot have this name (the engine refuses the same three). */
+export function envNameProblem(
+  name: string,
+  taken: readonly string[] = [],
+): "shape" | "reserved" | "taken" | undefined {
+  if (!/^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(name)) return "shape";
+  if (name === "PORT") return "reserved";
+  return taken.includes(name) ? "taken" : undefined;
+}
+
+export function isDomainName(value: string): boolean {
+  const v = value.trim();
+  return (
+    v.length <= 253 &&
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/i.test(v)
+  );
+}
+
+export function addDomain(current: readonly string[], domain: string): string[] {
+  return [...new Set([...current, domain.trim().toLowerCase()])];
 }
 
 /** A release a person may roll back TO: not the current one, and one that actually ran. */

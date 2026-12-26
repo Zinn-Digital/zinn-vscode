@@ -14,6 +14,12 @@ export class EventEmitter<T = void> {
   dispose() {}
 }
 
+export interface StubTreeView {
+  description?: string;
+  visible: boolean;
+  selection: EventEmitter<{ selection: unknown[] }>;
+}
+
 export const registry = {
   commands: new Map<string, (...args: unknown[]) => unknown>(),
   trees: new Map<string, unknown>(),
@@ -26,6 +32,9 @@ export const registry = {
   >(),
   context: new Map<string, unknown>(),
   messages: [] as string[],
+  views: new Map<string, StubTreeView>(),
+  channels: new Map<string, { text: string }>(),
+  clipboard: "",
   opened: [] as string[],
   status: undefined as
     { text: string; tooltip: unknown; command: string; visible: boolean } | undefined,
@@ -115,7 +124,37 @@ const note = (m: string) => {
   return Promise.resolve(undefined);
 };
 export const window = {
-  createOutputChannel: () => ({ appendLine() {}, clear() {}, show() {}, dispose() {} }),
+  createOutputChannel: (name: string) => {
+    const channel = {
+      text: "",
+      appendLine(v: string) {
+        channel.text += `${v}\n`;
+      },
+      replace(v: string) {
+        channel.text = v;
+      },
+      clear() {
+        channel.text = "";
+      },
+      show() {},
+      dispose() {},
+    };
+    registry.channels.set(name, channel);
+    return channel;
+  },
+  createTreeView: (id: string, opts: { treeDataProvider: unknown }) => {
+    registry.trees.set(id, opts.treeDataProvider);
+    const selection = new EventEmitter<{ selection: unknown[] }>();
+    const view = {
+      visible: false,
+      selection,
+      onDidChangeSelection: selection.event,
+      onDidChangeVisibility: new EventEmitter<{ visible: boolean }>().event,
+      dispose() {},
+    };
+    registry.views.set(id, view);
+    return view;
+  },
   createStatusBarItem: () => {
     const item = {
       text: "",
@@ -154,6 +193,11 @@ export const window = {
 
 export const env = {
   language: "en",
+  clipboard: {
+    writeText: async (v: string) => {
+      registry.clipboard = v;
+    },
+  },
   openExternal: async (u: Uri) => {
     registry.opened.push(u.toString());
     return true;

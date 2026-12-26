@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-25)
+
+- New **Environment** panel: see an app's variables, add, change and remove them, and store secrets that are never shown again.
+- New **Domains** panel: add and remove an app's own domains, and copy the address to point a CNAME at.
+- New **Builds** panel: every build with its status and source; click one to read its log, which follows a running build to the end.
+- The panels show the app selected in the Apps view. They do the same jobs as `zinnector apps env`, `domains` and `builds`.
+
 ## 1.0.3 (2026-12-25)
 
 - The listing now says what every Zinn Deploy app gets: deploy before you sign up, keys in code stopped before the build, package checks after every build, and fix-it steps your editor's AI can apply.

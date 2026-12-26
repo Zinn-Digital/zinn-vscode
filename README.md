@@ -10,6 +10,9 @@ Works in VS Code, Cursor, Windsurf, VSCodium and every editor that installs from
 - **Apps view.** Every Zinn Deploy app with its live revision and status.
 - **Deploy.** Deploy a container image to an app. A tag is pinned to its `@sha256` digest before it is sent, so what you deploy is exactly what runs.
 - **Roll back** to any earlier revision in one step.
+- **Environment panel.** An app's variables, with add, change and remove. Secrets are stored write-only: the panel shows their names, never their values.
+- **Domains panel.** Add or remove an app's own domains and copy the address to point your CNAME at (own domains need a paid plan).
+- **Builds panel.** Every build with its status and source. Click one to read its log; a running build is followed to the end.
 - **Logs.** Stream an app's recent logs into an output panel.
 - **Open live URL** and **Open in the dashboard** from the tree or the command palette.
 - **Sites view.** Your hosting sites at a glance.

@@ -1,6 +1,6 @@
 {
   "ext.displayName": "Zinn Deploy",
-  "ext.description": "انشر تطبيقات Zinn® Deploy ومواقعك وتراجع عنها وراقبها من المحرر، وامنح الذكاء الاصطناعي في محررك خادم Zinn MCP.",
+  "ext.description": "انشر تطبيقات Zinn® Deploy وتراجع عنها وراقبها، وعدّل متغيرات البيئة والنطاقات، واقرأ سجلات البناء، وامنح الذكاء الاصطناعي في محررك خادم Zinn MCP.",
   "mcp.label": "Zinn Digital",
   "view.apps": "التطبيقات",
   "view.sites": "المواقع",
@@ -19,5 +19,17 @@
   "config.dashboardUrl": "عنوان لوحة تحكم Zinn Digital، ويُستخدم للروابط.",
   "config.organizationId": "اختياري. لمفتاح موزّع أو وكالة: مؤسسة العميل التي تعمل باسمها (يُرسل كـ `X-Zinn-Org`). اتركه فارغًا لمؤسستك.",
   "cmd.rollbackPrevious": "التراجع إلى الإصدار السابق",
-  "cmd.statusMenu": "إجراءات حالة التطبيق"
+  "cmd.statusMenu": "إجراءات حالة التطبيق",
+  "view.env": "متغيرات البيئة",
+  "view.domains": "النطاقات",
+  "view.builds": "عمليات البناء",
+  "cmd.panels.chooseApp": "اختيار التطبيق المعروض في اللوحات",
+  "cmd.env.add": "إضافة متغير بيئة أو سر",
+  "cmd.env.edit": "تغيير القيمة",
+  "cmd.env.remove": "إزالة المتغير",
+  "cmd.domains.add": "إضافة نطاق",
+  "cmd.domains.remove": "إزالة النطاق",
+  "cmd.domains.open": "فتح العنوان",
+  "cmd.domains.copyTarget": "نسخ العنوان الذي يشير إليه سجل CNAME",
+  "cmd.buildLog": "عرض سجل البناء"
 }
