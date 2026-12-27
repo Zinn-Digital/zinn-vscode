@@ -290,7 +290,13 @@ describe("helpers", () => {
       created_at: "t",
     });
     const out = rollbackTargets(
-      [rel(1, "superseded"), rel(2, "failed"), rel(3, "live"), rel(4, "superseded")] as never,
+      [
+        rel(1, "superseded"),
+        rel(2, "failed"),
+        rel(3, "live"),
+        rel(4, "superseded"),
+        { ...rel(5, "superseded"), detail: "superseded before it ran" },
+      ] as never,
       3,
     );
     expect(out.map((r) => r.number)).toEqual([4, 1]);

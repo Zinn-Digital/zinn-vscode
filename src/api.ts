@@ -470,6 +470,9 @@ export function rollbackTargets(
   current: number | null | undefined,
 ): ContainerRelease[] {
   return releases
-    .filter((r) => r.number !== current && r.status !== "failed")
+    .filter(
+      (r) =>
+        r.number !== current && r.status !== "failed" && r.detail !== "superseded before it ran",
+    )
     .sort((a, b) => b.number - a.number);
 }
