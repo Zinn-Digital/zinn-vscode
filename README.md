@@ -6,7 +6,7 @@ Works in VS Code, Cursor, Windsurf, VSCodium and every editor that installs from
 
 ## Features
 
-- **Zinn® MCP server, built in.** Your editor's AI (Copilot agent mode, Cursor, and any MCP-aware assistant) gets the Zinn Digital tools: sites, DNS, backups, deploys, logs and more. The first time it is used you sign in through the browser; nothing to paste.
+- **Zinn® MCP server, built in.** Your editor's AI gets the Zinn Digital tools: sites, DNS, backups, deploys, logs and more. It works in VS Code (Copilot agent mode) and in Cursor, where it is listed as `extension-zinn` in the MCP settings. You sign in through the browser; nothing to paste. For any other editor, add the server by hand: https://zinndigital.com/developers/mcp
 - **Apps view.** Every Zinn Deploy app with its live revision and status.
 - **Deploy.** Deploy a container image to an app. A tag is pinned to its `@sha256` digest before it is sent, so what you deploy is exactly what runs.
 - **Roll back** to any earlier revision in one step.

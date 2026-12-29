@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 (2026-12-28)
+
+- Cursor: the Zinn® MCP server is now registered with Cursor's AI too. Before, the extension worked in Cursor but its AI did not get the Zinn tools.
+
 ## 1.1.1 (2026-12-26)
 
 - The status of an app, release, build or site is shown in the editor's language in every view, menu and message.

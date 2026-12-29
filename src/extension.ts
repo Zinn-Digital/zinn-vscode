@@ -33,6 +33,7 @@ import {
   type ContainerApp,
   type Site,
 } from "./api";
+import { registerWithCursor } from "./cursor";
 import { registerPanels } from "./panels";
 import { refusalText } from "./refusals";
 import { statusWord } from "./status";
@@ -310,8 +311,19 @@ export function activate(ctx: vscode.ExtensionContext) {
   );
 
   // ── MCP: register the Zinn server with the editor's AI ──────────────────────────────
+  // Cursor first: it has the VS Code call too, but there it does nothing (see ./cursor).
+  const cursor = registerWithCursor(
+    async () => ({
+      url: `${config().apiUrl}/v1/mcp`,
+      token: await ctx.secrets.get(SECRET_MCP_TOKEN),
+    }),
+    session.changed.event,
+    (message) => out.appendLine(message),
+  );
   const lm = (vscode as unknown as { lm?: typeof vscode.lm }).lm;
-  if (lm && typeof lm.registerMcpServerDefinitionProvider === "function") {
+  if (cursor) {
+    ctx.subscriptions.push(cursor);
+  } else if (lm && typeof lm.registerMcpServerDefinitionProvider === "function") {
     ctx.subscriptions.push(
       lm.registerMcpServerDefinitionProvider("zinn.mcp", {
         onDidChangeMcpServerDefinitions: session.changed.event,

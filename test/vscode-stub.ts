@@ -211,6 +211,11 @@ export const lm = {
   },
 };
 
+/** Cursor's extra namespace; empty here means "not Cursor". */
+export const cursor: {
+  mcp?: { registerServer: (s: unknown) => unknown; unregisterServer: (n: string) => unknown };
+} = {};
+
 export function makeContext() {
   const secrets = new Map<string, string>();
   const secretEvents = new EventEmitter<{ key: string }>();
