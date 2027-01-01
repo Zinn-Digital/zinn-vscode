@@ -150,7 +150,6 @@
     "refusal.containers.outsideDbTestLimit": "لقد اختبرت عنوانًا عشر مرات خلال عشر دقائق. يُرجى الانتظار عشر دقائق، ثم إعادة الاختبار. لا يزال بإمكانك حفظ العنوان دون اختبار.",
     "refusal.containers.outsideDbWebConfig": "هذا هو تكوين الويب لـ Firebase، وهو عام. أضف كل قيمة ضمن Variables ثم قم بالنشر مجددًا. هنا تحتاج إلى ملف حساب الخدمة: في Firebase افتح إعدادات المشروع، حسابات الخدمة، إنشاء مفتاح خاص جديد.",
     "refusal.containers.portRange": "استخدم منفذًا من 1024 إلى 65535. تعمل التطبيقات دون امتيازات الاستماع على منفذ أقل.",
-    "refusal.containers.previewsLocation": "معاينات طلبات السحب متاحة حاليًا فقط للتطبيقات الموجودة في Nuremberg.",
     "refusal.containers.processCommand": "امنح {name} أمرًا يتراوح بين 1 و1000 حرف، تمامًا كما تكتبه في وحدة التحكم الطرفية.",
     "refusal.containers.processDuplicate": "هناك إدخالان يحملان الاسم {name}. يرجى تعيين اسم فريد لكل مهمة cron وكل worker.",
     "refusal.containers.processInvalid": "قائمة مهام Cron والعمال تلك غير صالحة. يحتاج كل إدخال إلى اسم، ونوع (عامل أو cron)، وأمر.",
